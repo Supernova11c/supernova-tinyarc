@@ -1,5 +1,6 @@
 import { useAuth, useUser } from '@clerk/react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import useSWR from 'swr'
 import { ArrowUpRight, ChevronDown, CircleHelp, Feather, Sparkles } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { getHealth } from './services/api'
@@ -12,16 +13,8 @@ const LOGO = 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Supernova-
 export default function App() {
   const { isSignedIn } = useAuth()
   const { user } = useUser()
-  const [health, setHealth] = useState<{ model_available?: boolean; model_loading?: boolean; device?: string } | null>(null)
+  const { data: health } = useSWR('/api/health', getHealth, { refreshInterval: 15000 })
   const [section, setSection] = useState<'studio' | 'about' | 'updates'>('studio')
-
-  useEffect(() => {
-    let mounted = true
-    const refresh = () => getHealth().then((result) => { if (mounted) setHealth(result) }).catch(() => { if (mounted) setHealth(null) })
-    refresh()
-    const timer = window.setInterval(refresh, 15000)
-    return () => { mounted = false; window.clearInterval(timer) }
-  }, [])
 
   const isAdmin = user?.primaryEmailAddress?.emailAddress.toLowerCase() === 'supernova11c.np@gmail.com'
   const modelReady = health?.model_available === true

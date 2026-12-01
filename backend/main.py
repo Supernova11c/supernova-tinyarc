@@ -5,12 +5,10 @@ import base64
 import hashlib
 import hmac
 import html
-import json
 import logging
 import os
 import time
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
 from typing import Annotated, Any
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
@@ -22,6 +20,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from pathlib import Path
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env.development.local")
+load_dotenv(Path(__file__).resolve().parent / ".env")
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from jwt import PyJWKClient
@@ -134,7 +133,7 @@ async def is_admin(user_id: str) -> bool:
             response = await client.get(f"https://api.clerk.com/v1/users/{user_id}", headers={"Authorization": f"Bearer {secret}"})
         response.raise_for_status()
         profile = response.json()
-        email = next((item.get("email_address", "").lower() for item in profile.get("email_addresses", []) if item.get("id") == profile.get("primary_email_address_id")), "")
+        email = next((item.get("email_address", "").lower() for item in profile.get("email_addresses", []) if item.get("id") == profile.get("primary_email_address_id") and item.get("verification", {}).get("status") == "verified"), "")
         return email == ADMIN_EMAIL
     except HTTPException:
         raise

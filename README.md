@@ -10,7 +10,7 @@ A full-stack story-writing workspace for Supernova TinyArc Spark, the instructio
 
 ## Run locally
 
-1. Install frontend dependencies from the repository root: `pnpm --dir frontend install`.
+1. Install frontend dependencies from the repository root: `pnpm install --filter supernova-tinyarc-spark-frontend`.
 2. Create a backend virtual environment and install `backend/requirements.txt` with Python 3.11+ and a compatible PyTorch build. For CUDA, install the PyTorch wheel appropriate to the host's CUDA runtime; CPU is supported.
 3. Copy `backend/.env.example` to `backend/.env` and set `DATABASE_URL`, `CLERK_SECRET_KEY`, `CLERK_PUBLISHABLE_KEY`, `RESEND_API_KEY`, and the public frontend origin. The frontend reads the existing `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` or `VITE_CLERK_PUBLISHABLE_KEY`; set `VITE_API_URL` only when the API is hosted on a different origin. Do not commit secrets.
 4. Start the API from `backend/`: `uvicorn main:app --host 0.0.0.0 --port 8000`. On startup it downloads only `config.json`, `model.pt`, `modeling_tinyarc.py`, `generate.py`, `tokenizer.json`, `training_config.json`, and the upstream requirements file from `Supernovallc/Supernova-TinyArc-Spark` into `backend/models/tinyarc-spark`. The health route remains available while weights load.

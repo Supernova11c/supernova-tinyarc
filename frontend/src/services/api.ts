@@ -23,7 +23,9 @@ export async function requestApi<T>(path: string, token: string, options?: Reque
   return payload as T
 }
 
-export async function getHealth() {
+export type HealthResponse = { model_available: boolean; model_loading: boolean; device: string; backend_status: string; database_available: boolean }
+
+export async function getHealth(): Promise<HealthResponse> {
   const response = await fetch(`${API_BASE}/api/health`)
   if (!response.ok) throw new Error('Health check failed')
   return response.json()
