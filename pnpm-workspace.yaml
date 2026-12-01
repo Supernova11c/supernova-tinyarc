@@ -1,0 +1,13 @@
+pmOnFail: ignore
+
+packages:
+  - frontend
+
+allowBuilds:
+  esbuild: true
+  '@clerk/shared': false
+
+minimumReleaseAgeExclude:
+  - '@next/*'
+  - next
+
